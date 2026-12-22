@@ -5,91 +5,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>NICE SWING — SWING SOUND LAB</title>
+<title>NICE SWING — スイング精密採点</title>
 <style>
-  :root{ --neon:#a6ff00; --bg:#0a0d0a; --card:rgba(255,255,255,.05); --amber:#ffcf5a; }
+  :root{ --gold:#c9a84c; --amber:#f3dc9a; --bg:#060c16; --line:rgba(201,168,76,.45); }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  html,body{ height:100%; }
-  body{ background:var(--bg); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-    display:flex; flex-direction:column; align-items:center; padding:max(12px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));
-    overflow:hidden; user-select:none; -webkit-user-select:none; }
-  .wrap{ width:100%; max-width:460px; height:100%; display:flex; flex-direction:column; }
-  header{ display:flex; justify-content:space-between; align-items:flex-start; }
-  .title{ font-size:24px; font-weight:800; } .sub{ font-size:10px; font-weight:700; letter-spacing:3px; color:var(--neon); margin-top:2px; }
-  .safe{ font-size:12px; font-weight:600; color:rgba(255,255,255,.85); background:rgba(255,255,255,.08); padding:6px 12px; border-radius:99px; }
-  .vbadge{ font-size:10px; font-weight:800; color:#000; background:var(--neon); padding:2px 9px; border-radius:99px; margin-top:5px; display:inline-block; }
+  body{ background:radial-gradient(ellipse 120% 70% at 50% -5%,#1d3b5e 0%,#0d1c30 48%,var(--bg) 100%);
+    color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    font-variant-numeric:tabular-nums; user-select:none; -webkit-user-select:none; }
+  .wrap{ width:100%; max-width:460px; min-height:100vh; min-height:100dvh; margin:auto; display:flex; flex-direction:column;
+    padding:max(11px,env(safe-area-inset-top)) 13px max(13px,env(safe-area-inset-bottom)); }
+  button{ font-family:inherit; border:none; }
+  .scored .ringwrap,.finished .links,.finished .foot{ display:none; }
+  .finished .controls{ margin-top:12px; }
+  .finished #btnMain{ order:1; }
+  .finished .msg{ order:2; }
+  .finished .msg:empty{ display:none; }
   .ringwrap{ flex:1; display:flex; align-items:center; justify-content:center; min-height:120px; }
   .ring{ position:relative; width:170px; height:170px; }
   svg{ transform:rotate(-90deg); width:100%; height:100%; }
   .track{ fill:none; stroke:rgba(255,255,255,.06); stroke-width:15; }
-  .prog{ fill:none; stroke:var(--neon); stroke-width:15; stroke-linecap:round; transition:stroke-dashoffset .06s linear; }
+  .prog{ fill:none; stroke:var(--gold); stroke-width:15; stroke-linecap:round; transition:stroke-dashoffset .06s linear; }
   .center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:20px; text-align:center; }
-  .ctitle{ font-size:17px; font-weight:800; white-space:pre-line; } .csub{ font-size:11px; font-weight:700; color:rgba(255,255,255,.45); }
-  .result{ background:#121212; border:1px solid rgba(198,255,0,.18); border-radius:20px; padding:20px 18px 16px; }
-  .vbig{ text-align:center; font-size:24px; font-weight:900; letter-spacing:.14em; margin-bottom:14px; min-height:24px; }
-  .vbig.gold{ color:#ffd54a; text-shadow:0 0 24px rgba(255,213,74,.45); }
-  .vbig.neon{ color:var(--neon); text-shadow:0 0 20px rgba(198,255,0,.3); }
-  .vbig.dim{ color:rgba(255,255,255,.5); }
-  .dist{ text-align:center; margin-bottom:18px; }
-  .dist .v{ font-size:76px; font-weight:900; color:var(--neon); line-height:.9; letter-spacing:-.03em; font-variant-numeric:tabular-nums; display:inline-block; transition:transform .2s cubic-bezier(.2,1.5,.4,1); }
-  .dist .u{ font-size:19px; font-weight:800; color:var(--neon); margin-left:5px; }
-  .dist .l{ font-size:10px; font-weight:700; color:rgba(255,255,255,.35); letter-spacing:.3em; margin-top:7px; }
-  .srow{ display:flex; align-items:center; justify-content:space-between; padding:9px 2px; border-top:1px solid rgba(255,255,255,.07); }
-  .srow .k{ font-size:12px; font-weight:700; color:rgba(255,255,255,.55); letter-spacing:.06em; }
-  .srow .st{ font-size:21px; letter-spacing:4px; line-height:1; color:var(--neon); }
-  .srow.max .st{ color:#ffd54a; text-shadow:0 0 14px rgba(255,213,74,.6); }
-  .srow.max .k{ color:#ffd54a; }
-  .hsline{ text-align:center; font-size:11px; font-weight:700; color:rgba(255,255,255,.38); letter-spacing:.08em; margin-top:14px; }
-  .hsline b{ color:rgba(255,255,255,.85); font-size:15px; font-weight:900; }
-  @media(max-height:740px){
-    body{ overflow-y:auto; }
-    .ring{ width:130px; height:130px; }
-    .center{ padding:14px; } .ctitle{ font-size:15px; }
-    .result{ padding:14px 14px 12px; }
-    .dist .v{ font-size:60px; } .vbig{ font-size:21px; margin-bottom:10px; }
-  }
-  .diag{ text-align:center; font-size:10.5px; color:rgba(255,255,255,.4); margin-top:6px; font-variant-numeric:tabular-nums; min-height:13px; }
+  .ctitle{ font-size:17px; font-weight:700; white-space:pre-line; } .csub{ font-size:11px; font-weight:700; color:rgba(255,255,255,.45); }
+  /* 見出し */
+  .hdr{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .brand{font-size:14px;font-weight:700}
+  .mode{font-size:11px;font-weight:600;color:var(--gold)}
+
+  /* 総合点 */
+  .score{text-align:center;padding:9px 0 8px;position:relative}
+  .rank{display:inline-block;font-size:13px;font-weight:700;color:#1a1206;
+    background:linear-gradient(180deg,var(--amber),var(--gold));padding:3px 16px;border-radius:3px;margin-bottom:8px}
+  .num{line-height:.86}
+  .num b{font-size:62px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+    background:linear-gradient(180deg,#fff 35%,#bcd8ef 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .num i{font-style:normal;font-size:17px;font-weight:700;color:#bcd8ef;margin-left:3px}
+  .cap{font-size:11px;color:rgba(255,255,255,.5);margin-top:6px}
+  .best{font-size:11px;color:var(--gold);font-weight:600;margin-top:7px;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:7px}
+
+  /* 項目別 */
+  .items{margin-top:4px}
+  .it{padding:5.5px 0}
+  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .nm{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+  .st{font-size:13px;color:#58c8e0}
+  .brow{display:flex;align-items:center;gap:9px}
+  .bar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+  .bar u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3aa6c4,#7fe3f5)}
+  .pt{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72);min-width:24px;text-align:right}
+  .it.max .st,.it.max .pt{color:var(--amber)}
+  .it.max .bar u{background:linear-gradient(90deg,var(--gold),#f6e6b0)}
+
+  /* 下段 */
+  .hs{display:flex;justify-content:space-between;font-size:11.5px;margin-top:11px;padding-top:9px;
+    border-top:1px solid var(--line);color:rgba(255,255,255,.55)}
+  .hs b{font-weight:700;color:#fff;font-size:13px}
+  .primary{width:100%;text-align:center;padding:12px;border-radius:8px;font-size:14px;font-weight:700;
+    background:linear-gradient(180deg,var(--amber),var(--gold));color:#1a1206;text-decoration:none}
   .controls{ margin-top:11px; display:flex; flex-direction:column; gap:9px; align-items:center; }
-  .primary{ width:100%; border:none; border-radius:99px; padding:15px; font-size:17px; font-weight:800; color:#000; background:var(--neon); } .primary.stop{ background:rgba(255,255,255,.85); }
-  .row{ display:flex; gap:9px; width:100%; } .row button{ flex:1; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.05); color:#fff; font-size:13px; font-weight:700; padding:11px; border-radius:99px; }
-  .audition{ background:none; border:1px solid rgba(166,255,0,.45); color:var(--neon); font-size:12px; font-weight:700; padding:7px 14px; border-radius:99px; }
-  .soundlabel{ font-size:12px; font-weight:800; min-height:14px; } .msg{ font-size:12px; color:var(--amber); text-align:center; min-height:15px; }
-  .foot{ text-align:center; margin-top:6px; } .foot .n{ font-size:9px; color:rgba(255,255,255,.3); } .foot .p{ font-size:10px; font-weight:700; color:rgba(255,255,255,.45); margin-top:2px; }
+  #againRow{ width:100%; text-align:center; }
+  .links{ display:flex; gap:9px; width:100%; }
+  .audition{ flex:1; text-decoration:none; text-align:center; border:1px solid var(--line); color:var(--amber); font-size:12px; font-weight:700; padding:7px; border-radius:8px; }
+  #btnShare{ background:none; color:#bcd8ef; font-size:13px; padding:10px 18px; }
+  .msg{ font-size:12px; color:var(--amber); text-align:center; min-height:15px; }
+  .foot{ text-align:center; margin-top:6px; font-size:10px; color:rgba(255,255,255,.5); }
   .hidden{ display:none !important; }
   /* セットアップ・ステッパー */
   .stepper{ display:flex; gap:8px; justify-content:center; margin:6px 0 2px; }
-  .stp{ font-size:11px; font-weight:800; color:rgba(255,255,255,.35); background:rgba(255,255,255,.05); padding:5px 13px; border-radius:99px; border:1px solid transparent; transition:.2s; }
-  .stp.on{ color:#000; background:var(--neon); }
-  .stp.done{ color:var(--neon); border-color:rgba(166,255,0,.4); background:rgba(166,255,0,.08); }
+  .stp{ font-size:11px; font-weight:700; color:rgba(255,255,255,.35); background:rgba(255,255,255,.05); padding:5px 13px; border-radius:99px; border:1px solid transparent; transition:.2s; }
+  .stp.on{ color:#000; background:var(--gold); }
+  .stp.done{ color:var(--gold); border-color:var(--line); background:rgba(201,168,76,.08); }
   /* インパクト演出 */
   .fx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:6; }
-  .flash{ position:fixed; inset:0; background:var(--neon); opacity:0; pointer-events:none; z-index:5; }
-  .dist .v{ transition:transform .18s cubic-bezier(.2,1.6,.4,1); display:inline-block; }
+  .flash{ position:fixed; inset:0; background:var(--gold); opacity:0; pointer-events:none; z-index:5; }
+  .num b{ display:inline-block; transition:transform .18s cubic-bezier(.2,1.6,.4,1); }
   @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} }
   .shake{ animation:shake .32s ease; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div><div class="title">NICE SWING</div><div class="sub">SWING SOUND LAB</div></div></header>
+  <header class="hdr"><span class="brand">NICE SWING</span><span class="mode">スイング精密採点</span></header>
   <div class="stepper" id="stepper" style="display:none"><div class="stp" id="stp1">① 基準をセット</div><div class="stp" id="stp2">② スイング</div></div>
   <div class="ringwrap"><div class="ring">
     <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"></circle><circle class="prog" id="prog" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle></svg>
     <div class="center"><div class="ctitle" id="ctitle">安全を確認して
 スタート</div><div class="csub" id="csub"></div></div>
   </div></div>
-  <div class="result" id="resultCard" style="display:none">
-    <div class="vbig" id="rVerdict"></div>
-    <div class="dist"><span class="v" id="rDist">--</span><span class="u">yd</span><div class="l">推定飛距離</div></div>
-    <div class="srow" id="rowSpeed"><span class="k">スピード</span><span class="st" id="rSpeed"></span></div>
-    <div class="srow" id="rowTempo"><span class="k">切り返し</span><span class="st" id="rTempo"></span></div>
-    <div class="srow" id="rowAccel"><span class="k">振り抜き</span><span class="st" id="rAccel"></span></div>
-    <div class="hsline">推定ヘッドスピード <b id="rHS">--</b> km/h</div>
+  <div id="resultCard" hidden>
+    <div class="score">
+      <div class="rank" id="rVerdict"></div>
+      <div class="num"><b id="rDist">--</b><i>yd</i></div>
+      <div class="cap">推定飛距離</div>
+      <div class="best" id="rBest" hidden></div>
+    </div>
+    <div class="items">
+      <div class="it" id="rowSpeed">
+        <div class="top"><span class="nm">スピード</span><span class="st"></span></div>
+        <div class="brow"><div class="bar"><u></u></div><span class="pt"></span></div>
+      </div>
+      <div class="it" id="rowTempo">
+        <div class="top"><span class="nm">切り返し</span><span class="st"></span></div>
+        <div class="brow"><div class="bar"><u></u></div><span class="pt"></span></div>
+      </div>
+      <div class="it" id="rowAccel">
+        <div class="top"><span class="nm">振り抜き</span><span class="st"></span></div>
+        <div class="brow"><div class="bar"><u></u></div><span class="pt"></span></div>
+      </div>
+    </div>
+    <div class="hs"><span>推定ヘッドスピード</span><b><span id="rHS"></span> km/h</b></div>
   </div>
   <div class="controls">
     <button class="primary" id="btnMain">構える</button>
-    <div class="row hidden" id="againRow"><button id="btnAgain">もう一球</button><button id="btnShare">シェア</button></div>
-    <div class="row"><a href="lab.html" class="audition" style="flex:1;text-decoration:none;text-align:center">左右のブレ</a><a href="camera.html" class="audition" style="flex:1;text-decoration:none;text-align:center">カメラ分析</a></div>
+    <div class="hidden" id="againRow">
+      <button class="primary" id="btnAgain">もう一度ふる</button>
+      <button id="btnShare">シェア</button>
+    </div>
+    <div class="links"><a href="lab.html" class="audition">左右のブレ</a><a href="camera.html" class="audition">カメラ分析</a></div>
     <div class="msg" id="msg"></div>
   </div>
   <div class="foot"><div class="p">Presented by 夜レジ</div></div>
@@ -157,7 +190,7 @@
   function ingest(omega,dt){
     if(!armed) return; const now=performance.now();
     if(state===ST.CALIB){ prevOmega=omega; return; }
-    if(state===ST.FINISH){ prevOmega=omega; return; } // 結果表示中。「もう一球」で明示的に次へ
+    if(state===ST.FINISH){ prevOmega=omega; return; } // 結果表示中。「もう一度ふる」で次へ
     if(state!==ST.READY && state!==ST.SWINGING){ prevOmega=omega; return; }
     if(omega<P.still && state===ST.READY){ stillMs+=dt*1000; prevOmega=omega; return; }
     stillMs=0;
@@ -192,8 +225,15 @@
   }
 
   let lastResult=null;
-  function finalizeSwing(){ state=ST.FINISH; stillMs=0; setWind(0); prog(0); lastResult=analyze(); showResult(lastResult); $('btnShare').classList.toggle('hidden',!lastResult); $('againRow').classList.remove('hidden'); $('msg').textContent='そのまま次を振ってOK（自動で構え直します）'; setStep(0);
-    setTimeout(()=>{ if(state===ST.FINISH && armed) armReady(); }, 1300); } // 自動復帰（基準は再利用）
+  function finalizeSwing(){
+    state=ST.FINISH; stillMs=0; setWind(0); prog(0); setStep(0);
+    lastResult=analyze();
+    const record=lastResult ? recordShot(lastResult.distYd) : null;
+    showResult(lastResult,record);
+    $('msg').textContent='';
+    $('btnShare').classList.toggle('hidden',!lastResult);
+    $('againRow').classList.remove('hidden');
+  }
   function clamp01(n){ return Math.min(1,Math.max(0,n)); }
   function scoreTempo(iImp){
     const iStart=buf.findIndex(f=>f.om>P.still);
@@ -234,11 +274,29 @@
     const n=Math.round(score*5);
     return '★'.repeat(n)+'☆'.repeat(5-n);
   }
-  // ★5つ（満点）のときだけ金色にする
-  function setStars(idStars,idRow,score){
-    const n=Math.round(score*5);
-    $(idStars).textContent='★'.repeat(n)+'☆'.repeat(5-n);
-    $(idRow).classList.toggle('max', n===5);
+  function setItem(id,score){
+    const row=$(id), points=Math.round(score*100);
+    row.querySelector('.st').textContent=stars(score);
+    row.querySelector('.pt').textContent=points;
+    row.querySelector('.bar u').style.width=points+'%';
+    row.classList.toggle('max',Math.round(score*5)===5);
+  }
+
+  function recordShot(distYd){
+    // 日本時間の午前0時を境に、次の1球から新しい日の記録にする
+    const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+    const key='niceswing_best';
+    try{
+      let d=JSON.parse(localStorage.getItem(key)||'{}');
+      if(!d || d.date!==today || !Number.isSafeInteger(d.count) || d.count<0 || !Number.isFinite(d.best) || d.best<0){
+        d={date:today,best:0,count:0};
+      }
+      const isNewBest=d.count===0 || distYd>d.best;
+      d.count++;
+      if(isNewBest) d.best=distYd;
+      localStorage.setItem(key,JSON.stringify(d));
+      return {best:d.best,count:d.count,isNewBest};
+    }catch(e){ return null; }
   }
 
   function prog(n){ $('prog').style.strokeDashoffset=CIRC*(1-Math.max(0.02,n)); }
@@ -249,18 +307,30 @@
     $('stepper').style.display = n===0 ? 'none' : 'flex';
     if(n===0){ $('stp1').className='stp'; $('stp2').className='stp'; }
   }
-  function showResult(r){
-    if(!r){ clearResult(); setCenter('採点できません','手の速さを取得できませんでした'); return; }
-    countUp($('rDist'), r.distYd); resultFx(r.distYd, r.label); $('rHS').textContent=r.hsKmh;
-    setStars('rSpeed','rowSpeed',r.speedScore);
-    setStars('rTempo','rowTempo',r.tempoScore);
-    setStars('rAccel','rowAccel',r.accelScore);
+  function showResult(r,record){
+    document.body.classList.add('finished');
+    if(!r){ setCenter('採点できません','手の速さを取得できませんでした'); return; }
+    document.body.classList.add('scored');
     $('rVerdict').textContent=r.label;
-    $('rVerdict').className='vbig '+(r.label==='会心の一撃'?'gold':(r.label==='ナイスショット'?'neon':'dim'));
-    $('resultCard').style.display='block';
-    setCenter('',''); const e=$('emoji'); e.style.transform='scale(1.18)'; setTimeout(()=>e.style.transform='scale(1)',220);
+    $('rBest').hidden=!record;
+    if(record){
+      $('rBest').textContent=(record.isNewBest?'本日のベスト更新！ ':'本日のベスト ')+record.best+' yd　／　'+record.count+'球目';
+    }
+    setItem('rowSpeed',r.speedScore);
+    setItem('rowTempo',r.tempoScore);
+    setItem('rowAccel',r.accelScore);
+    $('rHS').textContent=r.hsKmh;
+    $('resultCard').hidden=false;
+    countUp($('rDist'),r.distYd);
+    resultFx(r.distYd,r.label);
   }
-  function clearResult(){ $('resultCard').style.display='none'; $('rDist').textContent='--'; $('rHS').textContent='--'; $('rSpeed').textContent=$('rTempo').textContent=$('rAccel').textContent=''; $('rVerdict').textContent=''; ['rowSpeed','rowTempo','rowAccel'].forEach(id=>$(id).classList.remove('max')); }
+  function clearResult(){
+    document.body.classList.remove('finished','scored');
+    $('resultCard').hidden=true;
+    $('againRow').classList.add('hidden');
+    $('rDist').textContent='--';
+    scene=null;
+  }
 
   // ===== センサー =====
   function onMotion(ev){ motionSeen=true;
@@ -289,7 +359,7 @@
 
   // 構えたときの重力方向と加速度の残差を記録
   function startCountdown(){
-    state=ST.CALIB; clearResult(); $('againRow').classList.add('hidden'); setStep(1);
+    state=ST.CALIB; clearResult(); setStep(1);
     const t0=performance.now(); let lastN=99;
     $('msg').textContent='セットアップ：この向きを基準にします';
     const iv=setInterval(()=>{
@@ -309,20 +379,20 @@
 
   function enterIntro(){ state=ST.INTRO; setStep(1); setCenter('この向きを\n基準にする','スイングの"まっすぐ"の基準');
     $('msg').textContent='いつも振る形でスマホを構えて、下のボタンを押してね';
-    $('btnMain').textContent='▶ この構えでセット開始'; $('btnMain').classList.remove('stop'); }
-  function armReady(){ state=ST.READY; resetSwing(); setStep(2); startWind();
+    $('btnMain').textContent='この構えでセット開始'; $('btnMain').classList.remove('stop'); }
+  function armReady(){ clearResult(); state=ST.READY; resetSwing(); setStep(2); startWind();
     setCenter('振りかぶって\n振り下ろす','振ってOK！');
     $('btnMain').textContent='やめる'; $('btnMain').classList.add('stop');
-    $('againRow').classList.add('hidden'); $('msg').textContent=''; }
+    $('msg').textContent=''; }
 
   $('btnMain').addEventListener('click', async ()=>{
     primeAudioSession();   // 同期呼び出し（awaitを挿まない＝ジェスチャー文脈を壊さない）
     if(!armed){ const ok=await startSensors(); await resumeAudio(); armed=true; if(!ok)return;
-      clearResult(); $('againRow').classList.add('hidden'); enterIntro();
+      clearResult(); enterIntro();
     } else if(state===ST.INTRO){ $('btnMain').textContent='やめる'; $('btnMain').classList.add('stop'); startWind(); startCountdown();
     } else { armed=false; state=ST.STANDBY; stopSensors(); stopWindNode();
-      $('btnMain').textContent='▶ 構える'; $('btnMain').classList.remove('stop');
-      setCenter('安全を確認して\nスタート',''); prog(0); clearResult(); $('againRow').classList.add('hidden'); $('msg').textContent=''; setStep(0); }
+      $('btnMain').textContent='構える'; $('btnMain').classList.remove('stop');
+      setCenter('安全を確認して\nスタート',''); prog(0); clearResult(); $('msg').textContent=''; setStep(0); }
   });
   $('btnAgain').addEventListener('click', ()=>{ if(!armed)return; armReady(); });
   $('btnShare').addEventListener('click', async ()=>{ if(!lastResult)return; const r=lastResult;
@@ -347,7 +417,7 @@
   function startLoop(){ if(!rafOn){ rafOn=true; requestAnimationFrame(loop); } }
   function burst(x,y,color,n,spd){ for(let i=0;i<n;i++){ const a=Math.random()*6.283,s=Math.random()*spd+1; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,r:Math.random()*2.5+1.5,life:1,c:color}); } startLoop(); }
   function screenFlash(a){ const f=$('flash'); f.style.transition='none'; f.style.opacity=a; requestAnimationFrame(()=>{ f.style.transition='opacity .45s ease-out'; f.style.opacity=0; }); }
-  function impactFx(real){ screenFlash(real?0.5:0.2); burst(FW*0.5,FH*0.28, real?'#a6ff00':'#888', real?22:10, real?8:4); }
+  function impactFx(real){ screenFlash(real?0.5:0.2); burst(FW*0.5,FH*0.28, real?'#58c8e0':'#888', real?22:10, real?8:4); }
 
   // みんゴル風コース＋ボール飛球
   function drawScene(s){
@@ -372,7 +442,7 @@
     cx.globalAlpha=1;
     cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x,y,6,0,7); cx.fill(); cx.strokeStyle='rgba(0,0,0,.2)'; cx.lineWidth=1; cx.stroke();
     if(!s.landed && carry>=1){ s.landed=true; for(let i=0;i<8;i++){ const a=Math.random()*Math.PI; parts.push({x,y:groundY,vx:Math.cos(a)*2,vy:-Math.sin(a)*2,r:2,life:0.8,c:'#e8dcc0'}); } }
-    cx.fillStyle='rgba(0,0,0,.8)'; cx.font='800 20px -apple-system,sans-serif'; cx.textAlign='center';
+    cx.fillStyle='rgba(0,0,0,.8)'; cx.font='700 20px -apple-system,sans-serif'; cx.textAlign='center';
     cx.fillText(s.flavor, FW*0.5, FH*0.115);
   }
   function resultFx(dist,label){
@@ -385,7 +455,7 @@
     const landX=FW*(0.12+(0.80-0.12)*landFrac);
     scene={ t:0, dur:2.0, landX, apex, flavor, trail:[], landed:false };
     startLoop();
-    if(label==='会心の一撃'){ burst(FW*0.5,FH*0.28,'#ffd54a',30,9); const d=document.querySelector('.dist'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+    if(label==='会心の一撃'){ burst(FW*0.5,FH*0.28,'#ffd54a',30,9); const d=document.querySelector('.num'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
   }
   function countUp(el,to){ let cur=0; const step=Math.max(1,Math.ceil(to/22)); el.style.transform='scale(1.35)'; const iv=setInterval(()=>{ cur+=step; if(cur>=to){cur=to;clearInterval(iv);} el.textContent=cur; },22); setTimeout(()=>el.style.transform='scale(1)',210); }
 })();
