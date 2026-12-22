@@ -5,76 +5,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>NICE SWING — SWING SOUND LAB</title>
+<title>NICE SWING — スイング精密採点</title>
 <style>
-  :root{ --neon:#a6ff00; --bg:#0a0d0a; --card:rgba(255,255,255,.05); --amber:#ffcf5a; }
+  :root{ --gold:#c9a84c; --amber:#f3dc9a; --bg:#060c16; --line:rgba(201,168,76,.45); }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  html,body{ height:100%; }
-  body{ background:var(--bg); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-    display:flex; flex-direction:column; align-items:center; padding:max(12px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));
-    overflow:hidden; user-select:none; -webkit-user-select:none; }
-  .wrap{ width:100%; max-width:460px; height:100%; display:flex; flex-direction:column; }
-  header{ display:flex; justify-content:space-between; align-items:flex-start; }
-  .title{ font-size:24px; font-weight:800; } .sub{ font-size:10px; font-weight:700; letter-spacing:3px; color:var(--neon); margin-top:2px; }
-  .safe{ font-size:12px; font-weight:600; color:rgba(255,255,255,.85); background:rgba(255,255,255,.08); padding:6px 12px; border-radius:99px; }
-  .vbadge{ font-size:10px; font-weight:800; color:#000; background:var(--neon); padding:2px 9px; border-radius:99px; margin-top:5px; display:inline-block; }
-  .ringwrap{ flex:1; display:flex; align-items:center; justify-content:center; min-height:150px; }
-  .ring{ position:relative; width:200px; height:200px; }
+  body{ background:radial-gradient(ellipse 120% 70% at 50% -5%,#1d3b5e 0%,#0d1c30 48%,var(--bg) 100%);
+    color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    font-variant-numeric:tabular-nums; user-select:none; -webkit-user-select:none; }
+  .wrap{ width:100%; max-width:460px; min-height:100vh; min-height:100dvh; margin:auto; display:flex; flex-direction:column;
+    padding:max(11px,env(safe-area-inset-top)) 13px max(13px,env(safe-area-inset-bottom)); }
+  button{ font-family:inherit; border:none; }
+  .scored .ringwrap,.finished .links,.finished .foot{ display:none; }
+  .finished .controls{ margin-top:12px; }
+  .finished #btnMain{ order:1; }
+  .finished .msg{ order:2; }
+  .finished .msg:empty{ display:none; }
+  .ringwrap{ flex:1; display:flex; align-items:center; justify-content:center; min-height:120px; }
+  .ring{ position:relative; width:170px; height:170px; }
   svg{ transform:rotate(-90deg); width:100%; height:100%; }
   .track{ fill:none; stroke:rgba(255,255,255,.06); stroke-width:15; }
-  .prog{ fill:none; stroke:var(--neon); stroke-width:15; stroke-linecap:round; transition:stroke-dashoffset .06s linear; }
-  .center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:28px; text-align:center; }
-  .emoji{ font-size:40px; transition:transform .22s cubic-bezier(.2,1.5,.4,1); }
-  .ctitle{ font-size:19px; font-weight:800; white-space:pre-line; } .csub{ font-size:11px; font-weight:700; color:rgba(255,255,255,.45); }
-  .result{ background:var(--card); border-radius:16px; padding:13px; }
-  .dist{ text-align:center; margin-bottom:9px; }
-  .dist .v{ font-size:38px; font-weight:800; color:var(--neon); line-height:1; } .dist .u{ font-size:14px; font-weight:700; color:rgba(255,255,255,.6); margin-left:4px; } .dist .l{ font-size:10px; font-weight:600; color:rgba(255,255,255,.4); margin-top:3px; }
-  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-  .cell{ background:rgba(255,255,255,.04); border-radius:11px; padding:8px 11px; }
-  .cell .l{ font-size:10px; font-weight:600; color:rgba(255,255,255,.45); } .cell .v{ font-size:18px; font-weight:800; margin-top:1px; } .cell .v small{ font-size:11px; color:rgba(255,255,255,.55); }
-  .verdict{ text-align:center; font-size:14px; font-weight:800; margin-top:8px; color:var(--neon); min-height:17px; }
-  .diag{ text-align:center; font-size:10.5px; color:rgba(255,255,255,.4); margin-top:6px; font-variant-numeric:tabular-nums; min-height:13px; }
+  .prog{ fill:none; stroke:var(--gold); stroke-width:15; stroke-linecap:round; transition:stroke-dashoffset .06s linear; }
+  .center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:20px; text-align:center; }
+  .ctitle{ font-size:17px; font-weight:700; white-space:pre-line; } .csub{ font-size:11px; font-weight:700; color:rgba(255,255,255,.45); }
+  /* 見出し */
+  .hdr{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .brand{font-size:14px;font-weight:700}
+  .mode{font-size:11px;font-weight:600;color:var(--gold)}
+
+  /* 総合点 */
+  .score{text-align:center;padding:9px 0 8px;position:relative}
+  .rank{display:inline-block;font-size:13px;font-weight:700;color:#1a1206;
+    background:linear-gradient(180deg,var(--amber),var(--gold));padding:3px 16px;border-radius:3px;margin-bottom:8px}
+  .num{line-height:.86}
+  .num b{font-size:62px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+    background:linear-gradient(180deg,#fff 35%,#bcd8ef 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .num i{font-style:normal;font-size:17px;font-weight:700;color:#bcd8ef;margin-left:3px}
+  .cap{font-size:11px;color:rgba(255,255,255,.5);margin-top:6px}
+  .best{font-size:11px;color:var(--gold);font-weight:600;margin-top:7px;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:7px}
+
+  /* 項目別 */
+  .items{margin-top:4px}
+  .it{padding:5.5px 0}
+  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .nm{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+  .st{font-size:13px;color:#58c8e0}
+  .brow{display:flex;align-items:center;gap:9px}
+  .bar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+  .bar u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3aa6c4,#7fe3f5)}
+  .pt{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72);min-width:24px;text-align:right}
+  .it.max .st,.it.max .pt{color:var(--amber)}
+  .it.max .bar u{background:linear-gradient(90deg,var(--gold),#f6e6b0)}
+
+  /* 下段 */
+  .hs{display:flex;justify-content:space-between;font-size:11.5px;margin-top:11px;padding-top:9px;
+    border-top:1px solid var(--line);color:rgba(255,255,255,.55)}
+  .hs b{font-weight:700;color:#fff;font-size:13px}
+  .primary{width:100%;text-align:center;padding:12px;border-radius:8px;font-size:14px;font-weight:700;
+    background:linear-gradient(180deg,var(--amber),var(--gold));color:#1a1206;text-decoration:none}
   .controls{ margin-top:11px; display:flex; flex-direction:column; gap:9px; align-items:center; }
-  .primary{ width:100%; border:none; border-radius:99px; padding:15px; font-size:17px; font-weight:800; color:#000; background:var(--neon); } .primary.stop{ background:rgba(255,255,255,.85); }
-  .row{ display:flex; gap:9px; width:100%; } .row button{ flex:1; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.05); color:#fff; font-size:13px; font-weight:700; padding:11px; border-radius:99px; }
-  .audition{ background:none; border:1px solid rgba(166,255,0,.45); color:var(--neon); font-size:12px; font-weight:700; padding:7px 14px; border-radius:99px; }
-  .soundlabel{ font-size:12px; font-weight:800; min-height:14px; } .msg{ font-size:12px; color:var(--amber); text-align:center; min-height:15px; }
-  .foot{ text-align:center; margin-top:6px; } .foot .n{ font-size:9px; color:rgba(255,255,255,.3); } .foot .p{ font-size:10px; font-weight:700; color:rgba(255,255,255,.45); margin-top:2px; }
+  #againRow{ width:100%; text-align:center; }
+  .links{ display:flex; gap:9px; width:100%; }
+  .audition{ flex:1; text-decoration:none; text-align:center; border:1px solid var(--line); color:var(--amber); font-size:12px; font-weight:700; padding:7px; border-radius:8px; }
+  #btnShare{ background:none; color:#bcd8ef; font-size:13px; padding:10px 18px; }
+  .msg{ font-size:12px; color:var(--amber); text-align:center; min-height:15px; }
+  .foot{ text-align:center; margin-top:6px; font-size:10px; color:rgba(255,255,255,.5); }
   .hidden{ display:none !important; }
   /* セットアップ・ステッパー */
   .stepper{ display:flex; gap:8px; justify-content:center; margin:6px 0 2px; }
-  .stp{ font-size:11px; font-weight:800; color:rgba(255,255,255,.35); background:rgba(255,255,255,.05); padding:5px 13px; border-radius:99px; border:1px solid transparent; transition:.2s; }
-  .stp.on{ color:#000; background:var(--neon); }
-  .stp.done{ color:var(--neon); border-color:rgba(166,255,0,.4); background:rgba(166,255,0,.08); }
+  .stp{ font-size:11px; font-weight:700; color:rgba(255,255,255,.35); background:rgba(255,255,255,.05); padding:5px 13px; border-radius:99px; border:1px solid transparent; transition:.2s; }
+  .stp.on{ color:#000; background:var(--gold); }
+  .stp.done{ color:var(--gold); border-color:var(--line); background:rgba(201,168,76,.08); }
   /* インパクト演出 */
   .fx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:6; }
-  .flash{ position:fixed; inset:0; background:var(--neon); opacity:0; pointer-events:none; z-index:5; }
-  .dist .v{ transition:transform .18s cubic-bezier(.2,1.6,.4,1); display:inline-block; }
+  .flash{ position:fixed; inset:0; background:var(--gold); opacity:0; pointer-events:none; z-index:5; }
+  .num b{ display:inline-block; transition:transform .18s cubic-bezier(.2,1.6,.4,1); }
   @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)} }
   .shake{ animation:shake .32s ease; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><div><div class="title">NICE SWING</div><div class="sub">SWING SOUND LAB</div></div><div style="text-align:right"><div class="vbadge">ver.5</div></div></header>
+  <header class="hdr"><span class="brand">NICE SWING</span><span class="mode">スイング精密採点</span></header>
   <div class="stepper" id="stepper" style="display:none"><div class="stp" id="stp1">① 基準をセット</div><div class="stp" id="stp2">② スイング</div></div>
   <div class="ringwrap"><div class="ring">
     <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"></circle><circle class="prog" id="prog" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle></svg>
-    <div class="center"><div class="emoji" id="emoji">🏌️</div><div class="ctitle" id="ctitle">安全を確認して
+    <div class="center"><div class="ctitle" id="ctitle">安全を確認して
 スタート</div><div class="csub" id="csub"></div></div>
   </div></div>
-  <div class="result" id="resultCard" style="display:none">
-    <div class="dist"><span class="v" id="rDist">--</span><span class="u">yd</span><div class="l">推定飛距離</div></div>
-    <div class="grid">
-      <div class="cell"><div class="l">ヘッドスピード</div><div class="v" id="rHS">--<small> km/h</small></div></div>
-      <div class="cell"><div class="l">振りの大きさ</div><div class="v" id="rArc">--<small> %</small></div></div>
+  <div id="resultCard" hidden>
+    <div class="score">
+      <div class="rank" id="rVerdict"></div>
+      <div class="num"><b id="rDist">--</b><i>yd</i></div>
+      <div class="cap">推定飛距離</div>
+      <div class="best" id="rBest" hidden></div>
     </div>
-    <div class="verdict" id="rVerdict"></div>
+    <div class="items">
+      <div class="it" id="rowSpeed">
+        <div class="top"><span class="nm">スピード</span><span class="st"></span></div>
+        <div class="brow"><div class="bar"><u></u></div><span class="pt"></span></div>
+      </div>
+      <div class="it" id="rowTempo">
+        <div class="top"><span class="nm">切り返し</span><span class="st"></span></div>
+        <div class="brow"><div class="bar"><u></u></div><span class="pt"></span></div>
+      </div>
+      <div class="it" id="rowAccel">
+        <div class="top"><span class="nm">振り抜き</span><span class="st"></span></div>
+        <div class="brow"><div class="bar"><u></u></div><span class="pt"></span></div>
+      </div>
+    </div>
+    <div class="hs"><span>推定ヘッドスピード</span><b><span id="rHS"></span> km/h</b></div>
   </div>
   <div class="controls">
-    <button class="primary" id="btnMain">▶ 構える</button>
-    <div class="row hidden" id="againRow"><button id="btnAgain">🔁 もう一球</button><button id="btnShare">📤 シェア</button></div>
-    <div class="row"><a href="lab.html" class="audition" style="flex:1;text-decoration:none;text-align:center">🎯 左右のブレ</a><a href="camera.html" class="audition" style="flex:1;text-decoration:none;text-align:center">🎥 カメラ分析</a></div>
+    <button class="primary" id="btnMain">構える</button>
+    <div class="hidden" id="againRow">
+      <button class="primary" id="btnAgain">もう一度ふる</button>
+      <button id="btnShare">シェア</button>
+    </div>
+    <div class="links"><a href="lab.html" class="audition">左右のブレ</a><a href="camera.html" class="audition">カメラ分析</a></div>
     <div class="msg" id="msg"></div>
   </div>
   <div class="foot"><div class="p">Presented by 夜レジ</div></div>
@@ -106,24 +154,23 @@
   function chime(){ beep(880,0.13,0.28); setTimeout(()=>beep(1320,0.2,0.28),120); }
 
   const P={ still:0.6, windStart:8.0, maxOmega:26.0, impactMin:12.0, minBuildMs:120,
-    faceMaxDeg:26, fullTilt:170, minTilt:55, hsK:6.7, distK:11,
-    damp:0.9, fullLin:6.0, minLin:3.0, leverK:6.5, distK2:31, countdownMs:2100 }; // windStart↑=振りかぶり無音・速い振り下ろしだけ風切り / faceMaxDeg↓=向き感度up
+    minTilt:55, damp:0.9, fullLin:6.0, minLin:3.0, leverK:6.5, distK2:31, countdownMs:2100,
+    // 実機で調整する採点基準
+    speedMax:8.0, tempoIdeal:3.0, tempoRange:2.0, accelWindowMs:150, accelMax:4.0,
+    perfectQ:0.75, niceQ:0.50 };
 
   // ===== 状態 =====
   const ST={STANDBY:0,CALIB:1,READY:2,SWINGING:3,FINISH:4,INTRO:5};
   let state=ST.STANDBY, armed=false, motionSeen=false, stillMs=0;
-  let curGa=0, curG={x:0,y:0,z:-1}, haveOri=false, haveG=false;
+  let curGa=0, curG={x:0,y:0,z:-1}, haveG=false;
   let curAl=0, curBe=0;                          // 向き（world変換用）
   let laX=0, laY=0, laZ=0, haveLA=false;         // 直線加速度（重力除去）＝手が空間を動いた量
   let biasX=0, biasY=0, biasZ=0;                 // アドレス静止時の残差（ドリフト対策）
-  // アドレス基準（この基準を実際にフェース＆振り角に使う）
-  let addrGa=0, addrG=null, haveRef=false;
-  // 計測
-  let buildMs=0, prevOmega=0, peakSeen=0, maxTilt=0, soundFired=false, finishAt=0, startT=0;
-  let dotSum=0, dotCount=0, pux=0, puy=0, puz=0, havePrevU=false; // 回転軸の一貫性（雑さ検出）
-  let vx=0, vy=0, vz=0, peakLin=0, pathLen=0;   // world速度・手の最大速さ(m/s)・移動距離(m)
-  const buf=[]; // {t,om,ga}
-  function resetSwing(){ buildMs=0;prevOmega=0;peakSeen=0;maxTilt=0;soundFired=false;finishAt=0;startT=0;vx=0;vy=0;vz=0;peakLin=0;pathLen=0;dotSum=0;dotCount=0;havePrevU=false;buf.length=0;setWind(0);prog(0); }
+  let addrG=null; // 直線加速度が取れないときの打球音用
+  let buildMs=0, prevOmega=0, maxTilt=0, soundFired=false, finishAt=0;
+  let vx=0, vy=0, vz=0, peakLin=0;
+  const buf=[]; // 時刻、回転速度、手の速さ
+  function resetSwing(){ buildMs=0;prevOmega=0;maxTilt=0;soundFired=false;finishAt=0;vx=0;vy=0;vz=0;peakLin=0;buf.length=0;setWind(0);prog(0); }
   // 端末座標の加速度→world座標へ（DeviceOrientationのalpha/beta/gammaで回転）
   function toWorld(ax,ay,az){
     const z=curAl*Math.PI/180, x=curBe*Math.PI/180, y=curGa*Math.PI/180;
@@ -133,7 +180,6 @@
     const m31=-cX*sY,          m32=sX,    m33=cX*cY;
     return { x:m11*ax+m12*ay+m13*az, y:m21*ax+m22*ay+m23*az, z:m31*ax+m32*ay+m33*az };
   }
-  function angd(a,b){ let d=a-b; while(d>180)d-=360; while(d<-180)d+=360; return d; }
   function tiltFrom(ref){ // 現在の重力方向と基準の角度差(度)＝空間でどれだけ傾いたか
     if(!ref||!haveG) return 0;
     const a=curG, b=ref; const ma=Math.hypot(a.x,a.y,a.z)||1, mb=Math.hypot(b.x,b.y,b.z)||1;
@@ -141,40 +187,35 @@
     return Math.acos(d)*180/Math.PI;
   }
 
-  function ingest(wx,wy,wz,omega,dt){
+  function ingest(omega,dt){
     if(!armed) return; const now=performance.now();
     if(state===ST.CALIB){ prevOmega=omega; return; }
-    if(state===ST.FINISH){ prevOmega=omega; return; } // 結果表示中。「もう一球」で明示的に次へ
+    if(state===ST.FINISH){ prevOmega=omega; return; } // 結果表示中。「もう一度ふる」で次へ
     if(state!==ST.READY && state!==ST.SWINGING){ prevOmega=omega; return; }
     if(omega<P.still && state===ST.READY){ stillMs+=dt*1000; prevOmega=omega; return; }
     stillMs=0;
-    if(state===ST.READY){ state=ST.SWINGING; resetSwing(); startT=now; }
+    if(state===ST.READY){ state=ST.SWINGING; resetSwing(); }
 
     buildMs+=dt*1000;
-    buf.push({t:now,om:omega,ga:curGa}); if(buf.length>300)buf.shift();
-    if(omega>peakSeen)peakSeen=omega;
     const t=tiltFrom(addrG); if(t>maxTilt)maxTilt=t;
-    // 回転軸の一貫性（速い局面のみ）＝素直な振りは軸が揃う・雑だとブレる
-    if(omega>6){ const m=Math.hypot(wx,wy,wz)||1; const ux=wx/m,uy=wy/m,uz=wz/m;
-      if(havePrevU){ dotSum+=ux*pux+uy*puy+uz*puz; dotCount++; } pux=ux;puy=uy;puz=uz;havePrevU=true; }
+    let sp=null;
     // ★手が空間をどれだけ動いたか＝直線加速度をworldへ回して積分（アドレスv=0からスタート）
     if(haveLA){ const aw=toWorld(laX-biasX, laY-biasY, laZ-biasZ);
       // 減衰付き積分（leaky）＝ドリフトの暴走を抑える。速さのピークを主指標にする
       vx=(vx+aw.x*dt)*P.damp; vy=(vy+aw.y*dt)*P.damp; vz=(vz+aw.z*dt)*P.damp;
-      const sp=Math.hypot(vx,vy,vz); if(sp>peakLin && sp<20)peakLin=sp; pathLen+=sp*dt; }
+      sp=Math.hypot(vx,vy,vz); if(sp>peakLin && sp<20)peakLin=sp; }
+    buf.push({t:now,om:omega,sp}); if(buf.length>300)buf.shift();
     if(omega>P.windStart) emitWind(omega);
 
     // インパクト＝速さのピーク（impactMin以上で下降に転じた瞬間）。ここで鳴らす。
     if(!soundFired && buildMs>=P.minBuildMs && prevOmega>=P.impactMin && omega<prevOmega){
-      soundFired=true; finishAt=now; playImpactSound(prevOmega);
+      soundFired=true; finishAt=now; playImpactSound();
     }
     if(soundFired && (now-finishAt>60)) finalizeSwing();
     prevOmega=omega;
   }
   function emitWind(omega){ const n=Math.min(1,Math.max(0,(omega-P.windStart)/(P.maxOmega-P.windStart))); setWind(n); prog(n); }
-  // 振りの大きさ＝アドレスからの傾き（空間でどれだけ回ったか）。実データで full=170°基準。
-  function sizeFactor(){ return Math.min(1, Math.max(0.05, maxTilt/P.fullTilt)); }
-  function playImpactSound(peak){
+  function playImpactSound(){
     const weak = haveLA ? (peakLin < P.minLin) : (maxTilt < P.minTilt);
     if(weak){ playSound('hitting', 0.7, 0.9); if(navigator.vibrate)navigator.vibrate(15); impactFx(false); return; } // 手が動いてない＝鈍い弱音
     const hs = peakLin*P.leverK*3.6;
@@ -184,32 +225,78 @@
   }
 
   let lastResult=null;
-  function finalizeSwing(){ state=ST.FINISH; stillMs=0; setWind(0); prog(0); lastResult=analyze(); showResult(lastResult); $('againRow').classList.remove('hidden'); $('msg').textContent='そのまま次を振ってOK（自動で構え直します）'; setStep(0);
-    setTimeout(()=>{ if(state===ST.FINISH && armed) armReady(); }, 1300); } // 自動復帰（基準は再利用）
+  function finalizeSwing(){
+    state=ST.FINISH; stillMs=0; setWind(0); prog(0); setStep(0);
+    lastResult=analyze();
+    const record=lastResult ? recordShot(lastResult.distYd) : null;
+    showResult(lastResult,record);
+    $('msg').textContent='';
+    $('btnShare').classList.toggle('hidden',!lastResult);
+    $('againRow').classList.remove('hidden');
+  }
+  function clamp01(n){ return Math.min(1,Math.max(0,n)); }
+  function scoreTempo(iImp){
+    const iStart=buf.findIndex(f=>f.om>P.still);
+    if(iStart<0) return 0.5;
+    // 始動直後の低速区間を拾わないよう、インパクトから回転速度が下げ止まるまでさかのぼる
+    let iTurn=iImp;
+    for(let i=iImp-1;i>iStart;i--){
+      if(buf[i].om<=buf[iTurn].om) iTurn=i; else break;
+    }
+    const backMs=buf[iTurn].t-buf[iStart].t, downMs=buf[iImp].t-buf[iTurn].t;
+    if(downMs<=0) return 0.5;
+    return clamp01(1-Math.abs(backMs/downMs-P.tempoIdeal)/P.tempoRange);
+  }
+  function scoreAccel(iImp){
+    const imp=buf[iImp], target=imp.t-P.accelWindowMs;
+    // 目標時刻以前の最後のコマ。記録が短いときは先頭を使う
+    let i=iImp;
+    while(i>0 && buf[i].t>target) i--;
+    return clamp01((imp.sp-buf[i].sp)/P.accelMax);
+  }
+  function verdict(q){
+    if(peakLin<P.minLin) return '手打ち（手が動いてない）';
+    return q>=P.perfectQ?'会心の一撃':(q>=P.niceQ?'ナイスショット':'ミスヒット');
+  }
   function analyze(){
-    let iImp=0,mx=-1; for(let i=0;i<buf.length;i++){ if(buf[i].om>mx){mx=buf[i].om;iImp=i;} }
-    const imp=buf[iImp]||{t:0,ga:0};
-    const durMs=buf.length? Math.round((imp.t||0)-(buf[0].t||0)) : 0;
-    // ★手が空間をどれだけ動いたか（＝スナップ判別の核。手首だけなら手は動かない）
-    const moved = pathLen;            // m（積分した移動距離）
-    const linMs = peakLin;            // m/s（手の最大速さ）
-    const havePath = haveLA && linMs>0;
-    // ★主軸＝手の"速さ"のピーク（距離=pathLenはドリフトで暴れるので判定に使わない）
-    const sf = havePath ? Math.min(1, linMs/P.fullLin) : sizeFactor();
-    const arcPct = Math.round(sf*100);
-    const small = havePath ? (linMs < P.minLin) : (maxTilt < P.minTilt); // 手が速く動いてない＝手打ち
-    const hsKmh = Math.round( havePath ? Math.min(230, linMs*P.leverK*3.6) : mx*P.hsK );
-    let faceDeg=null,faceTxt='—'; if(haveRef){ const dG=angd(imp.ga,addrGa);
-      if(Math.abs(dG)<=60){ faceDeg=dG; faceTxt=Math.abs(dG)<6?'スクエア':(dG>0?('開き'+Math.round(Math.abs(dG))+'°'):('被り'+Math.round(Math.abs(dG))+'°')); } } // 60°超は計測の暴れ＝非表示
-    const sqScore=faceDeg!=null?Math.max(0,1-Math.abs(faceDeg)/P.faceMaxDeg):0.5;
-    const cleanAvg = dotCount>0 ? dotSum/dotCount : 1;               // -1..1（1=回転軸が揃う=素直な振り）
-    const cleanScore = Math.min(1, Math.max(0, (cleanAvg-0.6)/0.4)); // 0.6→0点, 1.0→満点
-    const q=0.20*sqScore + 0.18*cleanScore + 0.62*sf;   // 向き(フェース)＋軸の素直さ＋振りの速さ/大きさ
-    const smash=1.15+q*0.33; const meetPct=Math.round(smash/1.5*100);
-    const distYd = small ? Math.round(linMs*4*sf) : Math.round( havePath ? linMs*P.distK2*sf : Math.max(0,(mx-3))*P.distK*sf );
-    let label = small ? '手打ち（手が動いてない）' : (q>=0.7?'会心の一撃':(q>=0.45?'ナイスショット':((sqScore<0.4||cleanScore<0.3)?'こすり球':'ミスヒット')));
-    return {hsKmh,faceTxt,arcPct,meetPct,distYd,label,q,peak:mx.toFixed(1),tilt:Math.round(maxTilt),durMs,
-            moved:moved.toFixed(2),linMs:linMs.toFixed(1),havePath,clean:cleanAvg.toFixed(2),cleanScore:Math.round(cleanScore*100)};
+    if(!buf.length || buf.some(f=>f.sp===null)) return null;
+    let iImp=0;
+    for(let i=1;i<buf.length;i++){ if(buf[i].om>buf[iImp].om)iImp=i; }
+    const speedScore=clamp01((peakLin-P.minLin)/(P.speedMax-P.minLin));
+    const tempoScore=scoreTempo(iImp), accelScore=scoreAccel(iImp);
+    const q=0.55*speedScore+0.20*tempoScore+0.25*accelScore;
+    const sf=Math.min(1,peakLin/P.fullLin);
+    const distYd=Math.round(peakLin*P.distK2*sf*(0.85+0.15*q));
+    const hsKmh=Math.round(Math.min(230,peakLin*P.leverK*3.6));
+    return {hsKmh,distYd,label:verdict(q),speedScore,tempoScore,accelScore};
+  }
+  function stars(score){
+    const n=Math.round(score*5);
+    return '★'.repeat(n)+'☆'.repeat(5-n);
+  }
+  function setItem(id,score){
+    const row=$(id), points=Math.round(score*100);
+    row.querySelector('.st').textContent=stars(score);
+    row.querySelector('.pt').textContent=points;
+    row.querySelector('.bar u').style.width=points+'%';
+    row.classList.toggle('max',Math.round(score*5)===5);
+  }
+
+  function recordShot(distYd){
+    // 日本時間の午前0時を境に、次の1球から新しい日の記録にする
+    const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+    const key='niceswing_best';
+    try{
+      let d=JSON.parse(localStorage.getItem(key)||'{}');
+      if(!d || d.date!==today || !Number.isSafeInteger(d.count) || d.count<0 || !Number.isFinite(d.best) || d.best<0){
+        d={date:today,best:0,count:0};
+      }
+      const isNewBest=d.count===0 || distYd>d.best;
+      d.count++;
+      if(isNewBest) d.best=distYd;
+      localStorage.setItem(key,JSON.stringify(d));
+      return {best:d.best,count:d.count,isNewBest};
+    }catch(e){ return null; }
   }
 
   function prog(n){ $('prog').style.strokeDashoffset=CIRC*(1-Math.max(0.02,n)); }
@@ -220,24 +307,42 @@
     $('stepper').style.display = n===0 ? 'none' : 'flex';
     if(n===0){ $('stp1').className='stp'; $('stp2').className='stp'; }
   }
-  function showResult(r){
-    countUp($('rDist'), r.distYd); resultFx(r.distYd, r.label); $('rHS').innerHTML=r.hsKmh+'<small> km/h</small>';
-    $('rArc').innerHTML=r.arcPct+'<small> %</small>';
-    $('rVerdict').textContent=r.label+'（ミート率 '+r.meetPct+'%）';
-    $('resultCard').style.display='block';
-    setCenter(r.label,''); const e=$('emoji'); e.style.transform='scale(1.18)'; setTimeout(()=>e.style.transform='scale(1)',220);
+  function showResult(r,record){
+    document.body.classList.add('finished');
+    if(!r){ setCenter('採点できません','手の速さを取得できませんでした'); return; }
+    document.body.classList.add('scored');
+    $('rVerdict').textContent=r.label;
+    $('rBest').hidden=!record;
+    if(record){
+      $('rBest').textContent=(record.isNewBest?'本日のベスト更新！ ':'本日のベスト ')+record.best+' yd　／　'+record.count+'球目';
+    }
+    setItem('rowSpeed',r.speedScore);
+    setItem('rowTempo',r.tempoScore);
+    setItem('rowAccel',r.accelScore);
+    $('rHS').textContent=r.hsKmh;
+    $('resultCard').hidden=false;
+    countUp($('rDist'),r.distYd);
+    resultFx(r.distYd,r.label);
   }
-  function clearResult(){ $('resultCard').style.display='none'; $('rDist').textContent='--'; $('rHS').innerHTML='--<small> km/h</small>'; $('rArc').innerHTML='--<small> %</small>'; $('rVerdict').textContent=''; }
+  function clearResult(){
+    document.body.classList.remove('finished','scored');
+    $('resultCard').hidden=true;
+    $('againRow').classList.add('hidden');
+    $('rDist').textContent='--';
+    scene=null;
+  }
 
   // ===== センサー =====
   function onMotion(ev){ motionSeen=true;
     const g=ev.accelerationIncludingGravity; if(g&&(g.x!=null)){ curG={x:g.x,y:g.y,z:g.z}; haveG=true; }
-    const la=ev.acceleration; if(la&&(la.x!=null)){ laX=la.x; laY=la.y; laZ=la.z; haveLA=true; }
+    const la=ev.acceleration;
+    haveLA=!!la && Number.isFinite(la.x) && Number.isFinite(la.y) && Number.isFinite(la.z);
+    if(haveLA){ laX=la.x; laY=la.y; laZ=la.z; }
     const r=ev.rotationRate; if(!r)return; const k=Math.PI/180;
     const wx=(r.alpha||0)*k, wy=(r.beta||0)*k, wz=(r.gamma||0)*k;
     const omega=Math.hypot(wx,wy,wz);
-    const dt=(ev.interval&&ev.interval>0)?ev.interval:0.016; ingest(wx,wy,wz,omega,dt); }
-  function onOrient(ev){ if(ev.alpha==null&&ev.gamma==null&&ev.beta==null)return; curAl=ev.alpha||0; curBe=ev.beta||0; curGa=ev.gamma||0; haveOri=true; }
+    const dt=(ev.interval&&ev.interval>0)?ev.interval:0.016; ingest(omega,dt); }
+  function onOrient(ev){ if(ev.alpha==null&&ev.gamma==null&&ev.beta==null)return; curAl=ev.alpha||0; curBe=ev.beta||0; curGa=ev.gamma||0; }
   async function startSensors(){
     try{
       if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
@@ -252,47 +357,46 @@
   }
   function stopSensors(){ window.removeEventListener('devicemotion',onMotion,true); window.removeEventListener('deviceorientation',onOrient,true); }
 
-  // アドレスで基準を確定（重力方向＋roll）＝フェースと振り角の両方に使う
+  // 構えたときの重力方向と加速度の残差を記録
   function startCountdown(){
-    state=ST.CALIB; clearResult(); $('againRow').classList.add('hidden'); $('emoji').textContent='🧍'; setStep(1);
+    state=ST.CALIB; clearResult(); setStep(1);
     const t0=performance.now(); let lastN=99;
-    $('msg').textContent='⚙️ セットアップ：この向きを基準にします';
+    $('msg').textContent='セットアップ：この向きを基準にします';
     const iv=setInterval(()=>{
       const el=performance.now()-t0; prog(Math.min(1,el/P.countdownMs));
       const n=Math.max(1,Math.ceil((P.countdownMs-el)/(P.countdownMs/3)));
-      setCenter('⚙️ 基準をセット中','アドレスで動かさないで … '+n);
+      setCenter('基準をセット中','アドレスで動かさないで … '+n);
       if(n!==lastN){ lastN=n; beep(660,0.09,0.22); }   // ピッ ピッ ピッ
       if(el>=P.countdownMs){ clearInterval(iv);
-        if(haveG){ addrG={x:curG.x,y:curG.y,z:curG.z}; } addrGa=curGa; haveRef=(haveG||haveOri);
+        if(haveG){ addrG={x:curG.x,y:curG.y,z:curG.z}; }
         if(haveLA){ biasX=laX; biasY=laY; biasZ=laZ; }   // 静止時の残差＝バイアス
-        chime(); $('emoji').textContent='✅'; setCenter('基準セット完了！','この向きが「まっすぐ」'); $('msg').textContent='';
+        chime(); setCenter('基準セット完了！','この向きが「まっすぐ」'); $('msg').textContent='';
         setStep(2);
-        setTimeout(()=>{ $('emoji').textContent='🏌️'; state=ST.READY; resetSwing(); setCenter('振りかぶって\n振り下ろす','振ってOK！'); }, 900);
+        setTimeout(()=>{ state=ST.READY; resetSwing(); setCenter('振りかぶって\n振り下ろす','振ってOK！'); }, 900);
       }
     },50);
   }
 
-  function enterIntro(){ state=ST.INTRO; setStep(1); $('emoji').textContent='📐';
-    setCenter('この向きを\n基準にする','スイングの"まっすぐ"の基準');
+  function enterIntro(){ state=ST.INTRO; setStep(1); setCenter('この向きを\n基準にする','スイングの"まっすぐ"の基準');
     $('msg').textContent='いつも振る形でスマホを構えて、下のボタンを押してね';
-    $('btnMain').textContent='▶ この構えでセット開始'; $('btnMain').classList.remove('stop'); }
-  function armReady(){ state=ST.READY; resetSwing(); setStep(2); startWind();
-    $('emoji').textContent='🏌️'; setCenter('振りかぶって\n振り下ろす','振ってOK！');
-    $('btnMain').textContent='■ やめる'; $('btnMain').classList.add('stop');
-    $('againRow').classList.add('hidden'); $('msg').textContent=''; }
+    $('btnMain').textContent='この構えでセット開始'; $('btnMain').classList.remove('stop'); }
+  function armReady(){ clearResult(); state=ST.READY; resetSwing(); setStep(2); startWind();
+    setCenter('振りかぶって\n振り下ろす','振ってOK！');
+    $('btnMain').textContent='やめる'; $('btnMain').classList.add('stop');
+    $('msg').textContent=''; }
 
   $('btnMain').addEventListener('click', async ()=>{
     primeAudioSession();   // 同期呼び出し（awaitを挿まない＝ジェスチャー文脈を壊さない）
     if(!armed){ const ok=await startSensors(); await resumeAudio(); armed=true; if(!ok)return;
-      clearResult(); $('againRow').classList.add('hidden'); enterIntro();
-    } else if(state===ST.INTRO){ $('btnMain').textContent='■ やめる'; $('btnMain').classList.add('stop'); startWind(); startCountdown();
+      clearResult(); enterIntro();
+    } else if(state===ST.INTRO){ $('btnMain').textContent='やめる'; $('btnMain').classList.add('stop'); startWind(); startCountdown();
     } else { armed=false; state=ST.STANDBY; stopSensors(); stopWindNode();
-      $('btnMain').textContent='▶ 構える'; $('btnMain').classList.remove('stop');
-      setCenter('安全を確認して\nスタート',''); prog(0); clearResult(); $('againRow').classList.add('hidden'); $('msg').textContent=''; setStep(0); }
+      $('btnMain').textContent='構える'; $('btnMain').classList.remove('stop');
+      setCenter('安全を確認して\nスタート',''); prog(0); clearResult(); $('msg').textContent=''; setStep(0); }
   });
   $('btnAgain').addEventListener('click', ()=>{ if(!armed)return; armReady(); });
   $('btnShare').addEventListener('click', async ()=>{ if(!lastResult)return; const r=lastResult;
-    const txt=`NICE SWING 🏌️\n推定飛距離 ${r.distYd}yd / ヘッドスピード ${r.hsKmh}km/h / 振り ${r.tilt}°\n${r.label}（ミート率${r.meetPct}%）\nhttps://bombpass.github.io/swing/ #NICESWING #夜レジ`;
+    const txt=`NICE SWING 🏌️\n推定飛距離 ${r.distYd}yd / 推定ヘッドスピード ${r.hsKmh}km/h\nスピード ${stars(r.speedScore)}\n切り返し ${stars(r.tempoScore)}\n振り抜き ${stars(r.accelScore)}\n${r.label}\nhttps://bombpass.github.io/swing/ #NICESWING #夜レジ`;
     try{ if(navigator.share){ await navigator.share({text:txt}); } else { await navigator.clipboard.writeText(txt); $('msg').textContent='結果をコピーしました'; } }catch(e){} });
 
 
@@ -313,7 +417,7 @@
   function startLoop(){ if(!rafOn){ rafOn=true; requestAnimationFrame(loop); } }
   function burst(x,y,color,n,spd){ for(let i=0;i<n;i++){ const a=Math.random()*6.283,s=Math.random()*spd+1; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,r:Math.random()*2.5+1.5,life:1,c:color}); } startLoop(); }
   function screenFlash(a){ const f=$('flash'); f.style.transition='none'; f.style.opacity=a; requestAnimationFrame(()=>{ f.style.transition='opacity .45s ease-out'; f.style.opacity=0; }); }
-  function impactFx(real){ screenFlash(real?0.5:0.2); burst(FW*0.5,FH*0.28, real?'#a6ff00':'#888', real?22:10, real?8:4); }
+  function impactFx(real){ screenFlash(real?0.5:0.2); burst(FW*0.5,FH*0.28, real?'#58c8e0':'#888', real?22:10, real?8:4); }
 
   // みんゴル風コース＋ボール飛球
   function drawScene(s){
@@ -330,8 +434,7 @@
     cx.fillStyle='#ff4d4d'; cx.beginPath(); cx.moveTo(gxx,gyy-FH*0.06); cx.lineTo(gxx+15,gyy-FH*0.05); cx.lineTo(gxx,gyy-FH*0.037); cx.closePath(); cx.fill();
     // ボール
     const carry=Math.min(1,s.t/0.72);
-    const land=teeX+(s.landX-teeX)*easeOut(carry);
-    const x=land+(s.slice?s.slice*carry*carry:0);
+    const x=teeX+(s.landX-teeX)*easeOut(carry);
     const y=groundY - s.apex*Math.sin(carry*Math.PI);
     cx.fillStyle='rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(x,groundY,7,2.5,0,0,7); cx.fill();
     if(carry<1){ s.trail.push({x,y}); if(s.trail.length>16)s.trail.shift(); }
@@ -339,21 +442,20 @@
     cx.globalAlpha=1;
     cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x,y,6,0,7); cx.fill(); cx.strokeStyle='rgba(0,0,0,.2)'; cx.lineWidth=1; cx.stroke();
     if(!s.landed && carry>=1){ s.landed=true; for(let i=0;i<8;i++){ const a=Math.random()*Math.PI; parts.push({x,y:groundY,vx:Math.cos(a)*2,vy:-Math.sin(a)*2,r:2,life:0.8,c:'#e8dcc0'}); } }
-    cx.fillStyle='rgba(0,0,0,.8)'; cx.font='800 20px -apple-system,sans-serif'; cx.textAlign='center';
+    cx.fillStyle='rgba(0,0,0,.8)'; cx.font='700 20px -apple-system,sans-serif'; cx.textAlign='center';
     cx.fillText(s.flavor, FW*0.5, FH*0.115);
   }
   function resultFx(dist,label){
     const dF=Math.min(1, dist/280);
-    let apex=FH*0.18, landFrac=0.4, slice=0, flavor='ナイスショット！';
+    let apex=FH*0.18, landFrac=0.4, flavor='ナイスショット！';
     if(label==='会心の一撃'){ apex=FH*0.26; landFrac=0.55+dF*0.30; flavor='会心の一撃！'; }
     else if(label==='ナイスショット'){ apex=FH*0.20; landFrac=0.45+dF*0.30; flavor='ナイスショット！'; }
-    else if(label==='こすり球'){ apex=FH*0.12; landFrac=0.40; slice=FW*0.20; flavor='スライス…'; }
     else if(label==='ミスヒット'){ apex=FH*0.10; landFrac=0.34; flavor='ミスヒット'; }
     else { apex=FH*0.02; landFrac=0.20; flavor='ボテボテ…'; }   // 手打ち
     const landX=FW*(0.12+(0.80-0.12)*landFrac);
-    scene={ t:0, dur:2.0, landX, apex, slice, flavor, trail:[], landed:false };
+    scene={ t:0, dur:2.0, landX, apex, flavor, trail:[], landed:false };
     startLoop();
-    if(label==='会心の一撃'){ burst(FW*0.5,FH*0.28,'#ffd54a',30,9); const d=document.querySelector('.dist'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+    if(label==='会心の一撃'){ burst(FW*0.5,FH*0.28,'#ffd54a',30,9); const d=document.querySelector('.num'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
   }
   function countUp(el,to){ let cur=0; const step=Math.max(1,Math.ceil(to/22)); el.style.transform='scale(1.35)'; const iv=setInterval(()=>{ cur+=step; if(cur>=to){cur=to;clearInterval(iv);} el.textContent=cur; },22); setTimeout(()=>el.style.transform='scale(1)',210); }
 })();
