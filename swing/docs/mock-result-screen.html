@@ -1,0 +1,75 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NICE SWING 採点モック</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#6b6b70;padding:10px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.lbl{font-size:11px;color:#fff;font-weight:600;margin-bottom:6px}
+.scr{width:340px;margin:0 auto;border-radius:12px;overflow:hidden;
+  background:radial-gradient(ellipse 120% 70% at 50% -5%,#1d3b5e 0%,#0d1c30 48%,#060c16 100%);
+  color:#fff;padding:11px 13px 13px}
+
+/* 見出し */
+.hdr{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(201,168,76,.45)}
+.brand{font-size:14px;font-weight:700}
+.mode{font-size:11px;font-weight:600;color:#c9a84c}
+
+/* 総合点 */
+.score{text-align:center;padding:9px 0 8px;position:relative}
+.rank{display:inline-block;font-size:13px;font-weight:700;color:#1a1206;
+  background:linear-gradient(180deg,#f3dc9a,#c9a84c);padding:3px 16px;border-radius:3px;margin-bottom:8px}
+.num{line-height:.86}
+.num b{font-size:62px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+  background:linear-gradient(180deg,#fff 35%,#bcd8ef 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.num i{font-style:normal;font-size:17px;font-weight:700;color:#bcd8ef;margin-left:3px}
+.cap{font-size:11px;color:rgba(255,255,255,.5);margin-top:6px}
+.best{font-size:11px;color:#c9a84c;font-weight:600;margin-top:7px;
+  border-top:1px solid rgba(255,255,255,.1);padding-top:7px}
+
+/* 項目別 */
+.items{margin-top:4px}
+.it{padding:5.5px 0}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.nm{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.st{font-size:13px;letter-spacing:1px;color:#58c8e0}
+.brow{display:flex;align-items:center;gap:9px}
+.bar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3aa6c4,#7fe3f5)}
+.pt{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72);min-width:24px;text-align:right}
+.it.max .st,.it.max .pt{color:#f3dc9a}
+.it.max .bar u{background:linear-gradient(90deg,#c9a84c,#f6e6b0)}
+
+/* 下段 */
+.hs{display:flex;justify-content:space-between;font-size:11.5px;margin-top:11px;padding-top:9px;
+  border-top:1px solid rgba(201,168,76,.45);color:rgba(255,255,255,.55)}
+.hs b{font-weight:700;color:#fff;font-size:13px}
+.btn{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:8px;font-size:14px;font-weight:700;
+  background:linear-gradient(180deg,#f3dc9a,#c9a84c);color:#1a1206;text-decoration:none}
+</style></head><body>
+<div class="lbl">カラオケの採点画面風</div>
+<div class="scr">
+  <div class="hdr"><span class="brand">NICE SWING</span><span class="mode">スイング精密採点</span></div>
+  <div class="score">
+    <div class="rank">会心の一撃</div>
+    <div class="num"><b>245</b><i>yd</i></div>
+    <div class="cap">推定飛距離</div>
+    <div class="best">本日のベスト 251 yd　／　5球目</div>
+  </div>
+  <div class="items">
+    <div class="it">
+      <div class="top"><span class="nm">スピード</span><span class="st">★★★★☆</span></div>
+      <div class="brow"><div class="bar"><u style="width:82%"></u></div><span class="pt">82</span></div>
+    </div>
+    <div class="it">
+      <div class="top"><span class="nm">切り返し</span><span class="st">★★★☆☆</span></div>
+      <div class="brow"><div class="bar"><u style="width:58%"></u></div><span class="pt">58</span></div>
+    </div>
+    <div class="it max">
+      <div class="top"><span class="nm">振り抜き</span><span class="st">★★★★★</span></div>
+      <div class="brow"><div class="bar"><u style="width:100%"></u></div><span class="pt">100</span></div>
+    </div>
+  </div>
+  <div class="hs"><span>推定ヘッドスピード</span><b>132 km/h</b></div>
+  <a class="btn">もう一度ふる</a>
+</div>
+</body></html>
